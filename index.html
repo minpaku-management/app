@@ -526,8 +526,22 @@
     S.code = savedCode();
     if (!S.code) return showLogin();
     busy(true);
-    rawCall('whoami', []).then(function (r) { S.role = r.role; applyRole(); boot(); })
-      .catch(function (e) { storeCode(''); S.code = ''; showLogin(errMsg(e).replace(/^.*?AUTH(_SETUP)?:\s*/, '')); });
+    // パスコードを消すのは「パスコードが違う」と言われたときだけ。
+    // 通信の失敗や Apps Script の起動待ちでは消さずに、少し待って取り直す（以前はここで消えていた）
+    var tries = 0;
+    (function attempt() {
+      rawCall('whoami', []).then(function (r) { S.role = r.role; applyRole(); boot(); })
+        .catch(function (e) {
+          var m = errMsg(e);
+          if (/AUTH(_SETUP)?:/.test(m)) { storeCode(''); S.code = ''; return showLogin(m.replace(/^.*?AUTH(_SETUP)?:\s*/, '')); }
+          if (++tries < 3) return setTimeout(attempt, 2000 * tries);
+          busy(false);
+          var c = $('content');
+          if (c) c.innerHTML = '<div class="card"><h2>サーバーにつながりませんでした</h2><p class="muted">' + esc(m) +
+            '</p><p><button class="btn primary" onclick="location.reload()">もう一度読み込む</button></p>' +
+            '<p class="muted">パスコードはこの端末に残っています。入れ直す必要はありません。</p></div>';
+        });
+    })();
   }
 
   /* =========================================================
