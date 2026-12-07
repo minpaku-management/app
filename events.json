@@ -1,0 +1,14 @@
+{
+  "updated": "2026-12-07",
+  "note": "札幌周辺の大型イベント（ドーム公演など）。運用ダッシュボードのレートカレンダー・料金案に★で表示する。property が空なら全施設。",
+  "events": [
+    { "start": "2026-03-13", "end": "2026-03-15", "venue": "大和ハウス プレミストドーム", "name": "嵐", "kind": "コンサート", "property": "", "source": "https://live-events.a-jp.org/soko/evg/14381.html" },
+    { "start": "2026-03-28", "end": "2026-03-28", "venue": "大和ハウス プレミストドーム", "name": "Vaundy", "kind": "コンサート", "property": "", "source": "https://live-events.a-jp.org/soko/evg/13192.html" },
+    { "start": "2026-05-16", "end": "2026-05-17", "venue": "大和ハウス プレミストドーム", "name": "TOBE（to HEROes）", "kind": "コンサート", "property": "", "source": "https://live-events.a-jp.org/soko/evg/14812.html" },
+    { "start": "2026-10-30", "end": "2026-11-01", "venue": "大和ハウス プレミストドーム", "name": "Snow Man", "kind": "コンサート", "property": "", "source": "https://live-events.a-jp.org/soko/evg/15668.html" },
+    { "start": "2026-11-14", "end": "2026-11-15", "venue": "大和ハウス プレミストドーム", "name": "YOASOBI", "kind": "コンサート", "property": "", "source": "https://live-events.a-jp.org/soko/evg/14606.html" },
+    { "start": "2027-01-10", "end": "2027-01-11", "venue": "大和ハウス プレミストドーム", "name": "Bruno Mars", "kind": "コンサート", "property": "", "source": "https://www.sapporo-dome.co.jp/eventlist/" },
+    { "start": "2027-01-28", "end": "2027-01-31", "venue": "大和ハウス プレミストドーム", "name": "APEX Legends 世界大会", "kind": "イベント", "property": "", "source": "https://www.sapporo-dome.co.jp/eventlist/" },
+    { "start": "2027-03-06", "end": "2027-03-07", "venue": "大和ハウス プレミストドーム", "name": "SixTONES", "kind": "コンサート", "property": "", "source": "https://www.sapporo-dome.co.jp/eventlist/" }
+  ]
+}

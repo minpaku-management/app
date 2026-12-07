@@ -282,6 +282,9 @@
   .rc-g .wd.sun { color: var(--bad); } .rc-g .wd.sat { color: #1A5FB4; }
   .rc-d { position: relative; min-height: 50px; border-radius: 6px; background: #F6F8FB; padding: 3px 4px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; border: 1.5px solid transparent; font-variant-numeric: tabular-nums; }
   .rc-d:hover { border-color: var(--navy); }
+  .rc-d.ev { box-shadow: inset 0 0 0 2px #C2410C; }
+  .rc-d .evn { font-size: 9px; line-height: 1.3; color: #9A3412; background: #FFEDD5; border-radius: 3px; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .rc-d .evn.ly { color: #6B7280; background: #F3F4F6; }
   .rc-d .n { font-size: 10.5px; color: var(--ink-3); }
   .rc-d .n { display: flex; justify-content: space-between; gap: 2px; }
   .rc-d .n i { font-style: normal; color: var(--bad); margin-left: 3px; margin-right: auto; }
@@ -614,7 +617,34 @@
     busy(true);
     return call('api_dashboard', S.propertyId, S.asOf).then(function (d) {
       S.dash = d; S.daily = null; S.draft = null; S.inferred = null; S.editingId = null; S.confirmDel = null; busy(false); render();
+      loadCityEvents();
     }).catch(function (e) { busy(false); toast(errMsg(e), 'err'); });
+  }
+  /**
+   * 地域イベント（ドーム公演など）。外置きの画面と同じ場所にある events.json を読み、レートカレンダーの日付に付ける。
+   * DBの「イベント」シートから届いた分（x.ev）がある日はそちらを優先。読めなくても画面はそのまま使える。
+   */
+  function loadCityEvents() {
+    if (!window.MM_API_URL || !window.fetch || !S.dash || !S.dash.rateCal) return;
+    var dash = S.dash;
+    fetch('events.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || S.dash !== dash) return;
+      var name = (dash.master || {}).name, ix = {};
+      (j.events || j || []).forEach(function (e) {
+        if (!e || !e.start || !e.name) return;
+        if (e.property && name && e.property !== name) return;
+        for (var d = e.start, n = 0; d <= (e.end || e.start) && n < 60; n++) {
+          (ix[d] = ix[d] || []).push({ name: e.name, venue: e.venue || '', kind: e.kind || '' });
+          var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); d = t.toISOString().slice(0, 10);
+        }
+      });
+      var hit = false;
+      dash.rateCal.forEach(function (mo) { mo.days.forEach(function (x) {
+        if (!x.ev && ix[x.date]) { x.ev = ix[x.date]; hit = true; }
+        if (!x.lyEv && x.ly && x.ly.date && ix[x.ly.date]) { x.lyEv = ix[x.ly.date]; hit = true; }
+      }); });
+      if (hit && (S.tab === 'ratecal' || S.tab === 'plan')) render();
+    }).catch(function () {});
   }
   function render() {
     renderTabs();
@@ -994,6 +1024,8 @@
       inner += lyTxt;
     }
     if (layer === 'cur' && x.plan && !x.booked && !x.past && (!x.base || x.plan.base !== x.base || x.plan.minStay !== (x.minStay || 1))) { cls.push('pdiff'); tip += '　料金案 ' + yen(x.plan.base) + '円（まだAirHostに入れていない）'; }
+    if (x.ev) { cls.push('ev'); inner += '<span class="evn">★' + esc(x.ev[0].name) + '</span>'; tip += '　イベント：' + x.ev.map(function (e) { return e.name + (e.venue ? '（' + e.venue + '）' : ''); }).join('、'); }
+    if (layer === 'plan' && x.lyEv) { inner += '<span class="evn ly">前年★' + esc(x.lyEv[0].name) + '</span>'; tip += '　前年同曜日のイベント：' + x.lyEv.map(function (e) { return e.name + (e.venue ? '（' + e.venue + '）' : ''); }).join('、'); }
     if (x.note && layer === 'cur') tip += '　' + x.note;
     return '<div class="' + cls.join(' ') + '" data-rcdate="' + x.date + '"' + style + ' title="' + esc(tip) + '">' + inner + '</div>';
   }
